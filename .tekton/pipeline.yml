@@ -1,0 +1,38 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: oc-pipelines-oc-final
+spec:
+  workspaces:
+    - name: shared-workspace
+
+  tasks:
+    - name: cleanup
+      taskRef:
+        name: cleanup
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+
+    - name: clone-repository
+      runAfter:
+        - cleanup
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: https://github.com/YOUR_USERNAME/openshift-cicd-final-project.git
+        - name: revision
+          value: main
+      workspaces:
+        - name: output
+          workspace: shared-workspace
+
+    - name: run-tests
+      runAfter:
+        - clone-repository
+      taskRef:
+        name: nose2
+      workspaces:
+        - name: source
+          workspace: shared-workspace
