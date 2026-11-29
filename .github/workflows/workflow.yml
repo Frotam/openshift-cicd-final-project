@@ -1,13 +1,17 @@
-name: Python CI/CD Workflow
+name: Python CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build:
+    name: Build and Test Application
     runs-on: ubuntu-latest
 
     steps:
@@ -17,7 +21,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
       - name: Install dependencies
         run: |
@@ -28,6 +32,6 @@ jobs:
         run: |
           flake8 app.py test_app.py --count --show-source --statistics
 
-      - name: Run unit tests with nose2
+      - name: Run unit tests with nose
         run: |
-          nose2 -v
+          nosetests -v
